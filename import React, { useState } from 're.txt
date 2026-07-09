@@ -1,0 +1,394 @@
+import React, { useState } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
+import { faqData } from '../data';
+import { 
+  ShieldAlert, 
+  CheckCircle, 
+  Clock, 
+  Plus, 
+  Minus, 
+  MapPin, 
+  Phone, 
+  Mail, 
+  ChevronDown, 
+  CloudUpload, 
+  CheckCircle2, 
+  Loader2,
+  Linkedin,
+  Twitter
+} from 'lucide-react';
+import { translations } from '../localization';
+
+interface ContactViewProps {
+  lang: 'en' | 'th';
+}
+
+export default function ContactView({ lang }: ContactViewProps) {
+  const [buyerName, setBuyerName] = useState('');
+  const [budgetTarget, setBudgetTarget] = useState('');
+  const [intentText, setIntentText] = useState('');
+  const [certified, setCertified] = useState(false);
+  const [uploadedFunds, setUploadedFunds] = useState<File | null>(null);
+
+  // FAQ states
+  const [openFaqId, setOpenFaqId] = useState<string | null>('faq-1');
+
+  // Submission
+  const [submitting, setSubmitting] = useState(false);
+  const [submittedRequest, setSubmittedRequest] = useState(false);
+  const [validationError, setValidationError] = useState<string | null>(null);
+
+  const t = translations[lang];
+
+  const getLocalizedFaq = () => {
+    if (lang === 'th') {
+      return [
+        {
+          id: 'faq-1',
+          question: 'การยืนยันตัวตนใช้เวลานานเท่าใด?',
+          answer: 'การยืนยันตัวตนตามปกติใช้เวลาประมาณ 24-48 ชั่วโมงทำการ ในช่วงที่มีผู้สมัครจำนวนมากอาจใช้เวลาถึง 72 ชั่วโมง คุณจะได้รับอีเมลแจ้งเตือนทันทีเมื่อระบบอนุมัติสถานะของคุณ'
+        },
+        {
+          id: 'faq-2',
+          question: 'เอกสารใดบ้างที่ยอมรับเป็นหลักฐานทางการเงิน?',
+          answer: 'เรายอมรับรายการเดินบัญชีธนาคารย้อนหลัง (3 เดือนล่าสุด) เอกสารรับรองจากพอร์ตลงทุน หรือหนังสือรับรองทางการเงินอย่างเป็นทางการที่แสดงสภาพคล่องสอดคล้องกับงบประมาณที่กำหนด'
+        },
+        {
+          id: 'faq-3',
+          question: 'ข้อมูลของฉันจะปลอดภัยหรือไม่?',
+          answer: 'ปลอดภัยสูงสุดแน่นอน เอกสารทั้งหมดได้รับการเข้ารหัสทั้งขณะจัดเก็บและระหว่างการส่งข้อมูล โดยมีเพียงเจ้าหน้าที่ตรวจสอบข้อมูลที่ได้รับอนุญาตของ EstateLaunch เท่านั้นที่เข้าถึงเอกสารทางการเงินของคุณได้'
+        }
+      ];
+    }
+    return faqData;
+  };
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files && e.target.files[0]) {
+      setUploadedFunds(e.target.files[0]);
+    }
+  };
+
+  const handleVerifySubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!buyerName || !budgetTarget || !intentText || !certified) {
+      setValidationError(lang === 'th' ? 'กรุณากรอกข้อมูลในช่องที่จำเป็นให้ครบถ้วนและยืนยันรับรองข้อมูล' : 'Please fill in all verification fields and certify the statements.');
+      return;
+    }
+
+    setValidationError(null);
+    setSubmitting(true);
+    setTimeout(() => {
+      setSubmitting(false);
+      setSubmittedRequest(true);
+      setTimeout(() => {
+        setSubmittedRequest(false);
+        setBuyerName('');
+        setBudgetTarget('');
+        setIntentText('');
+        setUploadedFunds(null);
+        setCertified(false);
+      }, 3500);
+    }, 1500);
+  };
+
+  return (
+    <div className="w-full max-w-7xl mx-auto px-6 py-10 pt-24 text-left bg-dark-bg">
+      
+      {/* Header Banner */}
+      <header className="text-center space-y-4 max-w-2xl mx-auto mb-12">
+        <span className="inline-block px-4 py-1 bg-gold/10 text-gold border border-gold/20 rounded text-[10px] font-bold uppercase tracking-widest">
+          {t.contact.badge}
+        </span>
+        <h1 className="text-3xl md:text-5xl text-[#f5f5f5] font-light font-serif tracking-widest uppercase">
+          {t.contact.title}
+        </h1>
+        <p className="text-slate-400 text-xs md:text-sm leading-relaxed max-w-md mx-auto">
+          {t.contact.sub}
+        </p>
+      </header>
+
+      {/* Main split grid */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        
+        {/* Left Side: Progress & Buyer Form & FAQs */}
+        <div className="lg:col-span-8 space-y-8">
+          
+          {/* Progress dashboard card */}
+          <section className="bg-dark-card border border-dark-border rounded-2xl p-6 relative overflow-hidden shadow-2xl">
+            <div className="flex justify-between items-start mb-6">
+              <div>
+                <h2 className="text-base font-light font-serif uppercase tracking-widest text-[#f5f5f5]">{t.contact.statusTitle}</h2>
+                <p className="text-[10px] text-slate-500 font-mono tracking-wider uppercase mt-0.5">{lang === 'th' ? 'รหัสบัญชี: student_launch_2024' : 'Account ID: student_launch_2024'}</p>
+              </div>
+              <span className="px-3.5 py-1 bg-gold/10 border border-gold/20 text-gold rounded text-[9px] font-bold uppercase tracking-wider animate-pulse">
+                {t.contact.processing}
+              </span>
+            </div>
+
+            <div className="space-y-6">
+              <div className="space-y-2">
+                <div className="flex justify-between items-center text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                  <span>{t.contact.statusProgress}</span>
+                  <span className="text-gold">65%</span>
+                </div>
+                <div className="w-full bg-dark-bg h-2 rounded-full overflow-hidden border border-dark-border">
+                  <div className="bg-gold h-full w-[65%] rounded-full transition-all duration-1000" />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div className="p-4 border border-dark-border rounded-xl bg-dark-bg/50 flex flex-col items-center text-center gap-1.5">
+                  <CheckCircle className="h-5 w-5 text-gold" />
+                  <span className="text-xs font-bold text-slate-300">{t.contact.tabIdentity}</span>
+                  <span className="text-[10px] text-slate-500 uppercase tracking-wider font-semibold">{t.contact.statusVerified}</span>
+                </div>
+                
+                <div className="p-4 border border-dark-border rounded-xl bg-dark-bg/50 flex flex-col items-center text-center gap-1.5">
+                  <CheckCircle className="h-5 w-5 text-gold" />
+                  <span className="text-xs font-bold text-slate-300">{t.contact.tabEmail}</span>
+                  <span className="text-[10px] text-slate-500 uppercase tracking-wider font-semibold">{t.contact.statusVerified}</span>
+                </div>
+
+                <div className="p-4 border-2 border-gold rounded-xl bg-dark-bg flex flex-col items-center text-center gap-1.5 relative shadow-inner">
+                  <div className="absolute top-0 left-0 w-full h-1 bg-gold" />
+                  <Clock className="h-5 w-5 text-gold animate-spin" style={{ animationDuration: '4s' }} />
+                  <span className="text-xs font-bold text-slate-200">{t.contact.tabAccredit}</span>
+                  <span className="text-[10px] text-gold uppercase tracking-wider font-bold">{t.contact.statusUnderReview}</span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* Buyer Verification Form */}
+          <section className="bg-dark-card border border-dark-border rounded-2xl p-6 shadow-2xl">
+            <div className="mb-6 text-left">
+              <h2 className="text-base font-light font-serif uppercase tracking-widest text-[#f5f5f5]">{t.contact.buyerTitle}</h2>
+              <p className="text-xs text-slate-400 mt-1">
+                {t.contact.buyerSub}
+              </p>
+            </div>
+
+            {submittedRequest ? (
+              <div className="py-12 text-center space-y-4 max-w-sm mx-auto">
+                <div className="w-12 h-12 bg-gold/10 text-gold rounded-full flex items-center justify-center mx-auto border border-gold/20">
+                  <CheckCircle2 className="h-8 w-8" />
+                </div>
+                <h3 className="text-base font-light font-serif uppercase tracking-widest text-gold">{t.contact.reqReceivedTitle}</h3>
+                <p className="text-xs text-slate-300 leading-relaxed animate-pulse">
+                  {t.contact.reqReceivedDesc}
+                </p>
+              </div>
+            ) : (
+              <form onSubmit={handleVerifySubmit} className="space-y-4">
+                {validationError && (
+                  <div className="bg-red-500/10 border border-red-500/20 text-red-200 px-4 py-3 rounded-xl text-xs font-semibold uppercase tracking-wider">
+                    ⚠️ {validationError}
+                  </div>
+                )}
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="space-y-1.5">
+                    <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">{t.contact.fullName}</label>
+                    <input 
+                      type="text" 
+                      required
+                      placeholder="e.g. John Doe"
+                      value={buyerName}
+                      onChange={(e) => setBuyerName(e.target.value)}
+                      className="w-full px-4 py-2.5 bg-dark-bg border border-dark-border rounded-lg focus:outline-none focus:ring-1 focus:ring-gold focus:border-gold text-[#f5f5f5] text-sm"
+                    />
+                  </div>
+                  
+                  <div className="space-y-1.5">
+                    <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">{t.contact.targetBudget}</label>
+                    <input 
+                      type="number" 
+                      required
+                      placeholder="e.g. $500,000+"
+                      value={budgetTarget}
+                      onChange={(e) => setBudgetTarget(e.target.value)}
+                      className="w-full px-4 py-2.5 bg-dark-bg border border-dark-border rounded-lg focus:outline-none focus:ring-1 focus:ring-gold focus:border-gold text-[#f5f5f5] text-sm"
+                    />
+                  </div>
+                </div>
+
+                <div className="space-y-1.5">
+                  <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">{t.contact.letterIntent}</label>
+                  <textarea 
+                    rows={4}
+                    required
+                    placeholder={lang === 'th' ? 'ระบุวัตถุประสงค์และรายละเอียดการลงทุนที่นี่...' : 'Describe your investment objectives and desired asset profiles...'}
+                    value={intentText}
+                    onChange={(e) => setIntentText(e.target.value)}
+                    className="w-full px-4 py-2.5 bg-dark-bg border border-dark-border rounded-lg focus:outline-none focus:ring-1 focus:ring-gold focus:border-gold text-[#f5f5f5] text-sm"
+                  />
+                </div>
+
+                {/* Proof of funds file mock */}
+                <div className="space-y-1.5">
+                  <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">{t.contact.uploadFunds}</label>
+                  <div className="border-2 border-dashed border-dark-border rounded-xl p-6 bg-dark-bg flex flex-col items-center justify-center gap-2 group hover:border-gold/30 relative cursor-pointer">
+                    <input 
+                      type="file" 
+                      accept=".pdf,.jpg,.png"
+                      onChange={handleFileChange}
+                      className="absolute inset-0 opacity-0 cursor-pointer"
+                    />
+                    <CloudUpload className="h-6 w-6 text-gold group-hover:scale-110 transition-transform" />
+                    <p className="text-xs font-bold text-[#f5f5f5]">
+                      {uploadedFunds ? `${t.contact.uploadFundsSelected}: ${uploadedFunds.name}` : t.contact.uploadFundsDrag}
+                    </p>
+                    <p className="text-[10px] text-slate-500 uppercase tracking-wider">{t.contact.uploadFundsNote}</p>
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-2.5 pt-2">
+                  <input 
+                    type="checkbox" 
+                    required
+                    id="certify-verify"
+                    checked={certified}
+                    onChange={(e) => setCertified(e.target.checked)}
+                    className="rounded border-dark-border text-gold focus:ring-gold h-4 w-4 mt-0.5 bg-dark-bg cursor-pointer"
+                  />
+                  <label htmlFor="certify-verify" className="text-xs text-slate-400 font-medium leading-relaxed cursor-pointer selection:bg-transparent">
+                    {t.contact.certifyText}
+                  </label>
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={submitting}
+                  className="w-full bg-gold text-black font-bold py-3.5 rounded-lg text-xs uppercase tracking-wider hover:bg-gold-hover transition-all active:scale-98 cursor-pointer flex items-center justify-center gap-2 shadow-md hover:shadow-gold/20 disabled:opacity-50"
+                >
+                  {submitting ? (
+                    <>
+                      <Loader2 className="h-4 w-4 animate-spin text-black" />
+                      <span>{t.contact.btnSubmitting}</span>
+                    </>
+                  ) : (
+                    <span>{t.contact.btnSubmit}</span>
+                  )}
+                </button>
+              </form>
+            )}
+          </section>
+
+          {/* Accordion FAQ section */}
+          <section className="space-y-4">
+            <h2 className="text-base font-light font-serif uppercase tracking-widest text-[#f5f5f5]">{t.contact.faqTitle}</h2>
+            
+            <div className="space-y-3">
+              {getLocalizedFaq().map((item) => {
+                const isOpen = openFaqId === item.id;
+                return (
+                  <div key={item.id} className="bg-dark-card border border-dark-border rounded-2xl overflow-hidden transition-all shadow-lg">
+                    <button
+                      onClick={() => setOpenFaqId(isOpen ? null : item.id)}
+                      className="w-full flex justify-between items-center px-5 py-4 text-left font-semibold text-slate-200 text-xs uppercase tracking-wider focus:outline-none hover:bg-dark-bg cursor-pointer"
+                    >
+                      <span>{item.question}</span>
+                      <ChevronDown className={`h-4.5 w-4.5 text-gold transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} />
+                    </button>
+                    
+                    <AnimatePresence initial={false}>
+                      {isOpen && (
+                        <motion.div
+                          initial={{ height: 0, opacity: 0 }}
+                          animate={{ height: 'auto', opacity: 1 }}
+                          exit={{ height: 0, opacity: 0 }}
+                          transition={{ duration: 0.2 }}
+                        >
+                          <div className="px-5 pb-5 pt-1 text-xs text-slate-400 leading-relaxed border-t border-dark-border">
+                            {item.answer}
+                          </div>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+        </div>
+
+        {/* Right Side: Contact Cards & Map */}
+        <aside className="lg:col-span-4 space-y-6 text-left">
+          
+          {/* Contact Details Card */}
+          <div className="bg-dark-card border border-dark-border text-[#f5f5f5] rounded-2xl p-6 space-y-6 shadow-2xl relative overflow-hidden">
+            <h3 className="text-base font-light font-serif uppercase tracking-widest border-b border-dark-border pb-3">{t.contact.contactUsTitle}</h3>
+            
+            <div className="space-y-5">
+              <div className="flex items-start gap-4">
+                <MapPin className="h-5 w-5 text-gold shrink-0 mt-0.5" />
+                <div>
+                  <p className="text-xs font-bold text-slate-200">{t.contact.officeAddress}</p>
+                  <p className="text-xs text-slate-400 mt-1 leading-relaxed">
+                    {t.contact.officeVal}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-start gap-4">
+                <Phone className="h-5 w-5 text-gold shrink-0 mt-0.5" />
+                <div>
+                  <p className="text-xs font-bold text-slate-200">{t.contact.phoneLabel}</p>
+                  <p className="text-xs text-slate-400 mt-1 leading-relaxed">02-XXX-XXXX</p>
+                </div>
+              </div>
+
+              <div className="flex items-start gap-4">
+                <Mail className="h-5 w-5 text-gold shrink-0 mt-0.5" />
+                <div>
+                  <p className="text-xs font-bold text-slate-200">{t.contact.emailLabel}</p>
+                  <p className="text-xs text-slate-400 mt-1 leading-relaxed">support@estatelaunch.com</p>
+                </div>
+              </div>
+            </div>
+
+            <hr className="border-dark-border" />
+
+            <div className="space-y-3">
+              <p className="text-[10px] font-bold uppercase text-slate-500 tracking-wider">{t.contact.followUs}</p>
+              <div className="flex gap-3">
+                <a href="#" className="w-9 h-9 bg-dark-bg border border-dark-border rounded-full flex items-center justify-center hover:bg-gold hover:text-black transition-colors text-slate-400">
+                  <Linkedin className="h-4.5 w-4.5" />
+                </a>
+                <a href="#" className="w-9 h-9 bg-dark-bg border border-dark-border rounded-full flex items-center justify-center hover:bg-gold hover:text-black transition-colors text-slate-400">
+                  <Twitter className="h-4.5 w-4.5" />
+                </a>
+              </div>
+            </div>
+          </div>
+
+          {/* 3D Map visual block */}
+          <div className="relative w-full h-64 rounded-2xl border border-dark-border overflow-hidden shadow-2xl">
+            <div 
+              className="w-full h-full bg-cover bg-center grayscale-[80%] contrast-125 opacity-70"
+              alt="Bangkok center minimalist map visualization"
+              style={{ 
+                backgroundImage: `url('https://lh3.googleusercontent.com/aida-public/AB6AXuAoogxJ8k4fES_SMl0qgBbroObzEkv9TCZEQOfE5HauK0VcbecUxldi6tSRvktjGMGJp7YvPn59rmakqzr_Cu6ttGrmBPIApXYaYKZHSPEj9iqzrA0tVykovjZQIrPqZl9NZtKNoAd0czhkbyLmGyHER5IyxlIVEs5CEt18zqvt24R4JIw3WvoRaR1r0B47S5QhE0_-tjymgp5J25U6f1NrKZnjFXVs-2xn425TdUfKCl6IuMqmWxad')` 
+              }}
+            />
+            <div className="absolute inset-0 bg-[#080808]/10 pointer-events-none" />
+            <div className="absolute bottom-4 left-4 bg-dark-card/95 backdrop-blur-md px-3.5 py-1.5 rounded shadow-lg border border-dark-border flex items-center gap-1.5">
+              <MapPin className="h-3.5 w-3.5 text-gold" />
+              <span className="text-xs font-bold text-slate-200">{lang === 'th' ? 'กรุงเทพฯ, ประเทศไทย' : 'Bangkok, Thailand'}</span>
+            </div>
+          </div>
+
+          {/* Live operators pulse */}
+          <div className="bg-dark-card border border-dark-border rounded-2xl p-4 flex items-center gap-3 shadow-lg">
+            <div className="relative flex shrink-0">
+              <div className="w-2.5 h-2.5 bg-gold rounded-full animate-ping opacity-75" />
+              <div className="w-2.5 h-2.5 bg-gold rounded-full absolute" />
+            </div>
+            <p className="text-xs font-semibold text-slate-300">{t.contact.operatorsOnline}</p>
+          </div>
+        </aside>
+      </div>
+    </div>
+  );
+}
